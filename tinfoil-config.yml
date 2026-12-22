@@ -1,0 +1,53 @@
+# The connector enclave: pilot-bridgehost in sealed mode, many owners, each in a process of its own, with nothing
+# persistent inside. Tinfoil measures this file (its hash is on the enclave's kernel command line), so the image
+# digest and every literal below are part of what an owner's device verifies; secrets are not.
+# Key names: docs.tinfoil.sh/containers/configuration and /config-networking (checked 2026-12-21).
+cvm-version: 0.14.7 # the value Tinfoil's template uses for GitHub releases (a 0.14 release)
+cpus: 2             # the smallest Tinfoil allows
+memory: 8192        # MB, the smallest Tinfoil allows
+
+networks:
+  out:
+    # open, not allowlist: the networks reach clients on hosts that change (media CDNs), on wildcard names, and on bare
+    # IP addresses (Telegram's data centres), and Tinfoil's allowlist takes exact host names only. What protects the
+    # owners' messages is that they are sealed to their devices inside this enclave before anything leaves it; an
+    # allowlist would not stop code that wanted to leak (it could write to any allowed network). The agent enclave,
+    # which needs few hosts, uses an allowlist.
+    egress: open
+
+containers:
+  - name: pilot-connector
+    # Pinned by digest; the image is private, pulled with the organisation's registry
+    # credential.
+    image: "us-central1-docker.pkg.dev/pilotcloud-3f1db/pilot-sealed/pilot-connector:v0.1.0@sha256:2a2083d582054a68dcac96af66c6f8e476076a6dff02c67eb0eb1e9ba167a7af"
+    read_only: true
+    restart: on-failure
+    user: "0:0"   # the supervisor only: each owner's process gets a UID of its own and never runs as root
+    cap_add:      # all else stays dropped
+      - SETUID
+      - SETGID
+      - KILL
+    tmpfs:
+      /run/sealed: "size=6g,mode=1733"   # the owners' working folders, in the enclave's encrypted memory
+    networks:
+      - out
+    env:
+      - SEALED_PUBLIC_URL: "https://pilot-connector.vulture-labs.containers.tinfoil.dev"
+      - SEALED_KEY_SERVICE_URL: "https://202.58.148.146.bc.googleusercontent.com"
+      # The only key service this enclave talks to: Google's attestation of the VM at that address must name this image
+      # digest and the TLS key it answers with, before anything is sent to it.
+      - SEALED_KEY_SERVICE_IMAGE: "sha256:2e38532f7328d467be3a2a9f23a6cffd3d7e3166c7a512c8b45a1715803fc0ba"
+      - SEALED_ASSIGN_PUBLIC_KEY: "h9J6Bkblflr2oWgG2/pmyMc0ACTBhVA8nSL+GIZftfY="
+      - SEALED_STORE: "gs://pilotcloud-3f1db-pilot-sealed"
+      - SEALED_SAVE_SECONDS: "120"
+      - BRIDGEHOST_BRIDGE_LOG_LEVEL: "warn"
+      - BRIDGEHOST_DEVICE_NAME: "Pilot"
+      # Telegram needs client keys that do not exist yet: this release reports it as unavailable.
+    secrets:
+      - SEALED_GCS_KEY                # a key of the state bucket's service account (ciphertext only)
+
+shim:
+  upstream-port: 8080
+  paths:
+    - /healthz
+    - /v1/sealed/*
