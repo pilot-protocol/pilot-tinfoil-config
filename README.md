@@ -18,7 +18,7 @@ is one this repository's release workflow signed at a `v…` tag and logged in R
 talking to is the one the report binds. `gh attestation verify` does the same by hand:
 
 ```sh
-gh release download v0.1.1 --repo pilot-protocol/pilot-tinfoil-config --pattern tinfoil-deployment.json
+gh release download v0.1.2 --repo pilot-protocol/pilot-tinfoil-config --pattern tinfoil-deployment.json
 gh attestation verify tinfoil-deployment.json --repo pilot-protocol/pilot-tinfoil-config \
   --predicate-type https://tinfoil.sh/predicate/snp-tdx-multiplatform/v1
 ```
