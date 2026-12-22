@@ -2,7 +2,7 @@
 # persistent inside. Tinfoil measures this file (its hash is on the enclave's kernel command line), so the image
 # digest and every literal below are part of what an owner's device verifies; secrets are not.
 # Key names: docs.tinfoil.sh/containers/configuration and /config-networking (checked 2026-12-21).
-cvm-version: 0.14.7 # the value Tinfoil's template uses for GitHub releases (a 0.14 release)
+cvm-version: 0.14.21 # the newest 0.14 (GitHub releases take a 0.14); 0.14.9 and older cannot pull a private image
 cpus: 2             # the smallest Tinfoil allows
 memory: 8192        # MB, the smallest Tinfoil allows
 
