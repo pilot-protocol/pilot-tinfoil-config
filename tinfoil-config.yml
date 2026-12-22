@@ -19,14 +19,11 @@ containers:
   - name: pilot-connector
     # Pinned by digest; the image is private, pulled with the organisation's registry
     # credential.
-    image: "us-central1-docker.pkg.dev/pilotcloud-3f1db/pilot-sealed/pilot-connector:v0.1.0@sha256:2a2083d582054a68dcac96af66c6f8e476076a6dff02c67eb0eb1e9ba167a7af"
+    image: "us-central1-docker.pkg.dev/pilotcloud-3f1db/pilot-sealed/pilot-connector:v0.1.0@sha256:3d8459b1a414681408bf9a0c4853f95f7821ba9037b94857d99a6175131731cc"
     read_only: true
     restart: on-failure
-    user: "0:0"   # the supervisor only: each owner's process gets a UID of its own and never runs as root
-    cap_add:      # all else stays dropped
-      - SETUID
-      - SETGID
-      - KILL
+    # The image's own user, an ordinary one, and no capability. Each owner's process locks itself to its own folder
+    # (Landlock) before it does anything, and the container serves only after checking that this holds.
     tmpfs:
       /run/sealed: "size=6g,mode=1733"   # the owners' working folders, in the enclave's encrypted memory
     networks:
@@ -36,7 +33,7 @@ containers:
       - SEALED_KEY_SERVICE_URL: "https://202.58.148.146.bc.googleusercontent.com"
       # The only key service this enclave talks to: Google's attestation of the VM at that address must name this image
       # digest and the TLS key it answers with, before anything is sent to it.
-      - SEALED_KEY_SERVICE_IMAGE: "sha256:2e38532f7328d467be3a2a9f23a6cffd3d7e3166c7a512c8b45a1715803fc0ba"
+      - SEALED_KEY_SERVICE_IMAGE: "sha256:57690d847326531062c7e42686449ebfd67d5be8094d61c57b0bec435e2177ac"
       - SEALED_ASSIGN_PUBLIC_KEY: "h9J6Bkblflr2oWgG2/pmyMc0ACTBhVA8nSL+GIZftfY="
       - SEALED_STORE: "gs://pilotcloud-3f1db-pilot-sealed"
       - SEALED_SAVE_SECONDS: "120"
