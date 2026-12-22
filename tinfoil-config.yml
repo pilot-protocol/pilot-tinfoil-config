@@ -1,3 +1,7 @@
+# A TEST RELEASE of the connector enclave: the same image with its built-in simulated network instead of any real one,
+# for tests of the deployed system with invented owners and invented messages. It gets keys only for owners whose name
+# starts with usr_sim_, and only while the public release file allows it; the owners' apps refuse it.
+#
 # The connector enclave: pilot-bridgehost in sealed mode, many owners, each in a process of its own, with nothing
 # persistent inside. Tinfoil measures this file (its hash is on the enclave's kernel command line), so the image
 # digest and every literal below are part of what an owner's device verifies; secrets are not.
@@ -16,7 +20,7 @@ networks:
     egress: open
 
 containers:
-  - name: pilot-connector
+  - name: pilot-connector-sim
     # Pinned by digest; the image is private, pulled with the organisation's registry
     # credential.
     image: "us-central1-docker.pkg.dev/pilotcloud-3f1db/pilot-sealed/pilot-connector:v0.1.3@sha256:586aa83f07b14100b0127c093b3eb8a9a2938c0ca252d498f3611c25568887bd"
@@ -29,14 +33,17 @@ containers:
     networks:
       - out
     env:
-      - SEALED_PUBLIC_URL: "https://pilot-connector.vulture-labs.containers.tinfoil.dev"
+      - SEALED_PUBLIC_URL: "https://pilot-connector-sim.vulture-labs.containers.tinfoil.dev"
       - SEALED_KEY_SERVICE_URL: "https://202.58.148.146.bc.googleusercontent.com"
       # The only key service this enclave talks to: Google's attestation of the VM at that address must name this image
       # digest and the TLS key it answers with, before anything is sent to it.
       - SEALED_KEY_SERVICE_IMAGE: "sha256:bf11838b797915023324b412afe04dc94bd283bf356f6e2dd1822cc8d842f666"
       - SEALED_ASSIGN_PUBLIC_KEY: "h9J6Bkblflr2oWgG2/pmyMc0ACTBhVA8nSL+GIZftfY="
       - SEALED_STORE: "gs://pilotcloud-3f1db-pilot-sealed"
-      - SEALED_SAVE_SECONDS: "120"
+      - SEALED_SAVE_SECONDS: "5"
+      - SEALED_TEST_MODE: "1"
+      - SEALED_TEST_NETWORK: "sim"
+      - SEALED_TEST_NOPACE: "1"   # shows the key service's own limits
       - BRIDGEHOST_BRIDGE_LOG_LEVEL: "warn"
       - BRIDGEHOST_DEVICE_NAME: "Pilot"
       # Telegram needs client keys that do not exist yet: this release reports it as unavailable.
