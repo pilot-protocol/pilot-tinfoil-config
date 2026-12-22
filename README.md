@@ -23,5 +23,5 @@ gh attestation verify tinfoil-deployment.json --repo pilot-protocol/pilot-tinfoi
   --predicate-type https://tinfoil.sh/predicate/snp-tdx-multiplatform/v1
 ```
 
-The image itself is private; its digest is pinned here. The connector code is free software under the GNU Affero
-General Public License v3.0; its source is offered to every user of the service.
+The image itself is private; its digest is pinned here. Its source is not published yet, so this shows that one known image runs,
+not what is in it.
