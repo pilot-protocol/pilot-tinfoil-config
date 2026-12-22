@@ -1,6 +1,7 @@
-# A TEST RELEASE of the connector enclave: the same image with its built-in simulated network instead of any real one,
-# for tests of the deployed system with invented owners and invented messages. It gets keys only for owners whose name
-# starts with usr_sim_, and only while the public release file allows it; the owners' apps refuse it.
+# A TEST RELEASE of the connector enclave: the same image as the real one with its built-in simulated network instead of any real one,
+# for tests and reviews of the deployed system with invented owners and invented messages. It gets keys only for owners whose
+# name starts with usr_sim_, only by the test assignment key below, which counts for nothing else, and only while the public
+# release file allows it; the owners' apps refuse it.
 #
 # The connector enclave: pilot-bridgehost in sealed mode, many owners, each in a process of its own, with nothing
 # persistent inside. Tinfoil measures this file (its hash is on the enclave's kernel command line), so the image
@@ -22,7 +23,7 @@ containers:
   - name: pilot-connector-sim
     # Pinned by digest; the image is private, pulled with the organisation's registry
     # credential.
-    image: "us-central1-docker.pkg.dev/pilotcloud-3f1db/pilot-sealed/pilot-connector:v0.1.6@sha256:7aabc256f3c1012b09338a7e4aa2e5904cf7880f8d4229a49de4d12f9d22bb2f"
+    image: "us-central1-docker.pkg.dev/pilotcloud-3f1db/pilot-sealed/pilot-connector:v0.1.7@sha256:881cbdd4c650df4bf3ddfa8026b28fae0d077f6f403b2ab399d3e275da514363"
     read_only: true
     restart: on-failure
     # The image's own user, an ordinary one, and no capability. Each owner's process locks itself to its own folder
@@ -36,8 +37,8 @@ containers:
       - SEALED_KEY_SERVICE_URL: "https://202.58.148.146.bc.googleusercontent.com"
       # The only key service this enclave talks to: Google's attestation of the VM at that address must name this image
       # digest and the TLS key it answers with, before anything is sent to it.
-      - SEALED_KEY_SERVICE_IMAGE: "sha256:52b62dc0abba148ff8c804e1d2b20fef0be918308184a1a2dcc20426bdd65eb2"
-      - SEALED_ASSIGN_PUBLIC_KEY: "h9J6Bkblflr2oWgG2/pmyMc0ACTBhVA8nSL+GIZftfY="
+      - SEALED_KEY_SERVICE_IMAGE: "sha256:39447966f7b12b3633ca89c7aff5c9118f7853ec0a2a588920035feaf57b15ab"
+      - SEALED_ASSIGN_PUBLIC_KEY: "soMRBCUEQANnqwXQgvFTBb1ujkr3fvdSX48HKxt5Nv0="
       - SEALED_STORE: "gs://pilotcloud-3f1db-pilot-sealed"
       - SEALED_SAVE_SECONDS: "5"
       - SEALED_TEST_MODE: "1"
